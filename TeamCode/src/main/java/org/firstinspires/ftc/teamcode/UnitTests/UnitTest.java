@@ -40,74 +40,84 @@ public abstract class UnitTest extends SequencedOpMode {
 
     @Override
     public void onLoop() {
-        if (testID < 0) {
-            testID = 0;
-            testTime = System.nanoTime();
-            setActiveTest = testID;
+        if (testID == Integer.MIN_VALUE) return;
 
-            activeTest = tests.get(0);
-            activeCondition = conditions.get(0);
-            activePrinter = printers.get(0);
+        try {
+            if (testID < 0) {
+                testID = 0;
+                testTime = System.nanoTime();
+                setActiveTest = testID;
 
-            sequencer.addSequences(activePrinter, activeTest, activeCondition);
-        }
+                activeTest = tests.get(0);
+                activeCondition = conditions.get(0);
+                activePrinter = printers.get(0);
 
-        if (setActiveTest != testID) {
-            seqtele.addData("Test Result " + testID, "Skipped!");
-            testID = setActiveTest;
-            testResult = null;
-
-            if (seqtele.updates.containsKey("Test Result " + testID)) {
-
-                int i = 0;
-                while (seqtele.updates.containsKey( "Test Result " + testID + ":" + i))
-                    i++;
-
-                seqtele.addData("Test Result " + testID + ":" + i, seqtele.updates.get("Test Result " + testID));
-                seqtele.addData("Test Result " + testID, "Overwriting...");
+                sequencer.addSequences(activePrinter, activeTest, activeCondition);
             }
 
-            sequencer.sequence.remove(activeTest);
-            sequencer.sequence.remove(activeCondition);
-            sequencer.sequence.remove(activePrinter);
+            if (setActiveTest != testID) {
+                seqtele.addData("Test Result " + testID, "Skipped!");
+                testID = setActiveTest;
+                testResult = null;
 
-            int stepC = testID;
-            while (conditions.get(testID) == null) stepC--;
+                if (seqtele.updates.containsKey("Test Result " + testID)) {
 
-            int stepP = testID;
-            while (printers.get(testID) == null) stepP--;
+                    int i = 0;
+                    while (seqtele.updates.containsKey("Test Result " + testID + ":" + i))
+                        i++;
 
-            activeTest = tests.get(testID);
-            activeCondition = conditions.get(stepC);
-            activePrinter = printers.get(stepP);
+                    seqtele.addData("Test Result " + testID + ":" + i, seqtele.updates.get("Test Result " + testID));
+                    seqtele.addData("Test Result " + testID, "Overwriting...");
+                }
 
-            sequencer.addSequences(activeTest, activeCondition, activePrinter);
-        }
+                sequencer.sequence.remove(activeTest);
+                sequencer.sequence.remove(activeCondition);
+                sequencer.sequence.remove(activePrinter);
 
-        if (activeCondition.get() != null) {
-            testTime = System.nanoTime();
-            setActiveTest = testID;
-            testResult = activeCondition.get();
+                int stepC = testID;
+                while (conditions.get(testID) == null) stepC--;
 
-            sequencer.sequence.remove(activeTest);
-            sequencer.sequence.remove(activeCondition);
+                int stepP = testID;
+                while (printers.get(testID) == null) stepP--;
 
-            activePrinter.run();
-            seqtele.addData("Test Result " + testID, activePrinter.get());
+                activeTest = tests.get(testID);
+                activeCondition = conditions.get(stepC);
+                activePrinter = printers.get(stepP);
 
-            testResult = null;
-
-            if (testID > tests.size()) {//stops right here
-                seqtele.addData("", "HALTED");
-                return;
+                sequencer.addSequences(activeTest, activeCondition, activePrinter);
             }
-            testID++;
 
-            activeTest = tests.get(testID);
-            activeCondition = conditions.get(testID) != null ? conditions.get(testID) : activeCondition;
-            activePrinter = printers.get(testID) != null ? printers.get(testID) : activePrinter;
+            if (activeCondition.get() != null) {
+                testTime = System.nanoTime();
+                setActiveTest = testID;
+                testResult = activeCondition.get();
 
-            sequencer.addSequences(activeTest, activeCondition, activePrinter);
+                sequencer.sequence.remove(activeTest);
+                sequencer.sequence.remove(activeCondition);
+
+                activePrinter.run();
+                seqtele.addData("Test Result " + testID, activePrinter.get());
+
+                testResult = null;
+
+                if (testID > tests.size()) {//stops right here
+                    seqtele.addData("", "HALTED");
+                    return;
+                }
+                testID++;
+
+                activeTest = tests.get(testID);
+                activeCondition = conditions.get(testID) != null ? conditions.get(testID) : activeCondition;
+                activePrinter = printers.get(testID) != null ? printers.get(testID) : activePrinter;
+
+                sequencer.addSequences(activeTest, activeCondition, activePrinter);
+            }
+        } catch(Exception e) {
+            testID = Integer.MIN_VALUE;
+            telemetry.addData("ERR", e.getMessage());
+            mtele.addData("ERR", e.getMessage());
+            seqtele.addData("ERR", e.getMessage());
+
         }
     }
 

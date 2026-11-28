@@ -24,6 +24,7 @@ public class UnitTestExample extends UnitTest {
             if (getTestTimeMS() > 3000) return false;
             return null;
         }, (value) -> {
+            if (value == null) return getTestTimeMS() + "";
             if (value) return "SUCCESS - position within acceptable error";
             else return "FAILURE - out of time";
         });
