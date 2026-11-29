@@ -2,22 +2,15 @@ package org.firstinspires.ftc.teamcode.UnitTests;
 
 import androidx.annotation.Nullable;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.Autonomous.AutonomousScripts.Meet1Auto.PinpointMove;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.SequenceBase;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.DataWatcherSequence;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.FullLoopSequence;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.LinkedSequence;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.ObstructiveSequence;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.RepeatedSequence;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.TimedSequenceBase;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.SequencedOpMode;
-import org.firstinspires.ftc.teamcode.Modules.Sequencer.SequencedTelemetry;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -27,8 +20,6 @@ public abstract class UnitTest extends SequencedOpMode {
     public Map<Integer, FullLoopSequence> tests = new HashMap<>();
     public Map<Integer, DataWatcherSequence<Boolean>> conditions = new HashMap<>();
     public Map<Integer, DataWatcherSequence<String>> printers = new HashMap<>();
-
-    public Runnable halt = null;
     FullLoopSequence activeTest = null;
     DataWatcherSequence<Boolean> activeCondition = null;
     DataWatcherSequence<String> activePrinter = null;
@@ -38,13 +29,26 @@ public abstract class UnitTest extends SequencedOpMode {
     private Boolean testResult = null;
 
     public static int setActiveTest = 0; //not standard naming conventions, but from mtele it will not look like a var
+    private Runnable hold = () -> {};
 
     @Override
-    public void onLoop() {
-        if (testID == Integer.MIN_VALUE) {
-            //sequencer.sequence.clear();
+    public final void onStart() {
+        //add tests
+        addSegments();
+
+        //add dummy block
+        tests.put(tests.size(), new FullLoopSequence((a) -> hold.run()));
+        conditions.put(conditions.size(), new DataWatcherSequence<>(() -> null, Boolean.class));
+        printers.put(printers.size(), new DataWatcherSequence<>(() -> "Hold", String.class));
+    }
+    public abstract void addSegments();
+
+
+    @Override
+    public final void onLoop() {
+        if (testID == Integer.MIN_VALUE)
             return;
-        }
+        seqtele.addData("ActiveTest",testID);
 
         try {
             if (testID < 0 || activeTest == null || activeCondition == null || activePrinter == null) {
@@ -52,12 +56,12 @@ public abstract class UnitTest extends SequencedOpMode {
                 testTime = System.nanoTime();
                 setActiveTest = testID;
 
+
                 activeTest = tests.get(0);
                 activeCondition = conditions.get(0);
                 activePrinter = printers.get(0);
 
                 sequencer.addSequences(activePrinter, activeTest, activeCondition);
-
             }
 
             if (setActiveTest != testID) {
@@ -107,37 +111,24 @@ public abstract class UnitTest extends SequencedOpMode {
 
                 testResult = null;
 
-                if (testID > tests.size() - 2) { //stops right here
-                    seqtele.addData("", "HALTED");
-                    seqtele.speak("Halted");
-
-                    testID = Integer.MIN_VALUE;
-                    sequencer.sequence.clear();
-
-                    if (halt != null) halt.run();
-                }
-                else {
-                    seqtele.speak("Test Result " + testID + " " + activePrinter.get());
+                seqtele.speak("Test Result " + testID + " " + activePrinter.get());
 
 
-                    testID++;
-                    setActiveTest = testID;
+                testID++;
+                setActiveTest = testID;
 
+                activeTest = tests.get(testID);
+                activeCondition = conditions.get(testID) != null ? conditions.get(testID) : activeCondition;
+                activePrinter = printers.get(testID) != null ? printers.get(testID) : activePrinter;
 
-                    activeTest = tests.get(testID);
-                    activeCondition = conditions.get(testID) != null ? conditions.get(testID) : activeCondition;
-                    activePrinter = printers.get(testID) != null ? printers.get(testID) : activePrinter;
+                sequencer.addSequences(activeTest, activeCondition, activePrinter);
 
-                    sequencer.addSequences(activeTest, activeCondition, activePrinter);
-                }
             }
         } catch(Exception e) {
             testID = Integer.MIN_VALUE;
-            telemetry.addData("ERR", e.getMessage());
-            mtele.addData("ERR", e.getMessage());
             seqtele.addData("ERR", e.getMessage());
-
         }
+        seqtele.addData("Test Status", activePrinter.get());
     }
 
     int testAdded = 0;
@@ -161,6 +152,18 @@ public abstract class UnitTest extends SequencedOpMode {
 
         testAdded++;
     }
+
+    // public void add(Runnable test, @Nullable Supplier<Boolean> condition, @Nullable Function<Boolean, String> printer) {
+    //        tests.put(testAdded, new FullLoopSequence((a) -> test.run()));
+    //
+    //        if (condition != null) conditions.put(testAdded, new DataWatcherSequence<>(condition::get, Boolean.class));
+    //        else conditions.put(testAdded, null);
+    //
+    //        if (printer != null) printers.put(testAdded, new DataWatcherSequence<>(() -> printer.apply(testResult), String.class));
+    //        else printers.put(testAdded, null);
+    //
+    //        testAdded++;
+    //    }
     public void add(Runnable test, @Nullable Supplier<Boolean> condition) {
         add(test, condition, null);
     }
@@ -171,7 +174,8 @@ public abstract class UnitTest extends SequencedOpMode {
     public long getTestTimeMS() {
         return (System.nanoTime() - testTime)/1_000_000L;
     }
-    public void setHalt(Runnable r) {
-        halt = r;
-    };
+    public void setHold(Runnable r) {
+        hold = r;
+    }
+
 }

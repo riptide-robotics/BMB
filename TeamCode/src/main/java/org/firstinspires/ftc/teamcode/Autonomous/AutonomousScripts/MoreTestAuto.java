@@ -24,9 +24,9 @@ public class MoreTestAuto extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         toPoint = new PID2pointAuto();
-        toPoint.addPoint(5, 4, 0);
-        toPoint.addPoint(3, 9, 1.5);
-        toPoint.addPoint(19, 4, 0);
+//        toPoint.addPoint(5, 4, 0);
+//        toPoint.addPoint(3, 9, 1.5);
+//        toPoint.addPoint(19, 4, 0);
 
         robot = new Robot(hardwareMap);
         robot.getDrivetrain().startOdometry();

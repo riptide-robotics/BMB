@@ -86,9 +86,15 @@ public class PinpointMove {
         brWheel.setPower(rrPower);
 
         if (tele != null) {
-            tele.addData("Mode", "GOING TO POSITION");
             tele.addData("Target (X, Y)", "%.1f, %.1f", targetX, targetY);
         }
+    }
+
+    public void stop() {
+        flWheel.setPower(0);
+        blWheel.setPower(0);
+        frWheel.setPower(0);
+        brWheel.setPower(0);
     }
 
     public double getDistanceError() {

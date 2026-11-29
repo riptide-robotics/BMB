@@ -14,7 +14,7 @@ public class UnitTestExample extends UnitTest {
     double tarX, tarY, tarH;
 
     @Override
-    public void onStart() {
+    public void addSegments() {
         move = new PinpointMove(hardwareMap, seqtele);
 
         add(() -> {
@@ -39,6 +39,9 @@ public class UnitTestExample extends UnitTest {
 
        add(() -> {
             move.loop(true,tarX = -4,tarY = 9,tarH = -1);
+       });
+       setHold(() -> {
+           move.stop();
        });
     }
 
