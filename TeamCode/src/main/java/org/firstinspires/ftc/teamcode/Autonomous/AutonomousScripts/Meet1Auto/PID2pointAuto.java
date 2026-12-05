@@ -3,11 +3,14 @@ package org.firstinspires.ftc.teamcode.Autonomous.AutonomousScripts.Meet1Auto;
 import static org.firstinspires.ftc.teamcode.Autonomous.AutonomousScripts.Meet1Auto.PinpointPositionHold.P_HEADING;
 import static org.firstinspires.ftc.teamcode.Autonomous.AutonomousScripts.Meet1Auto.PinpointPositionHold.P_TRANSLATION;
 
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Modules.Utils.EditablePose2D;
 
 import java.util.ArrayList;
+import java.util.jar.Attributes;
 
 public class PID2pointAuto {
     private ArrayList <EditablePose2D> points;
