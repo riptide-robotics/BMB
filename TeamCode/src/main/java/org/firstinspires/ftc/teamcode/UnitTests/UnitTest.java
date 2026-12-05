@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.UnitTests;
 import androidx.annotation.Nullable;
 
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.DataWatcherSequence;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.FullLoopSequence;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.SequencedOpMode;
@@ -46,6 +47,7 @@ public abstract class UnitTest extends SequencedOpMode {
 
     @Override
     public final void onLoop() {
+        seqtele.addData("POS",robot.getDrivetrain().getCurrPos().getX(DistanceUnit.INCH) + " " + robot.getDrivetrain().getCurrPos().getY(DistanceUnit.INCH));
         if (testID == Integer.MIN_VALUE)
             return;
         seqtele.addData("ActiveTest",testID);

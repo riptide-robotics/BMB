@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Config
@@ -16,6 +17,7 @@ public class BabyAuton extends LinearOpMode {
     DcMotor frWheel;
     DcMotor blWheel;
     DcMotor brWheel;
+    Servo flowerIntake;
 
 
 
@@ -26,6 +28,7 @@ public class BabyAuton extends LinearOpMode {
         frWheel = hardwareMap.dcMotor.get("frWheel");
         blWheel = hardwareMap.dcMotor.get("blWheel");
         brWheel = hardwareMap.dcMotor.get("brWheel");
+        flowerIntake = hardwareMap.servo.get("flowerIntake");
         timer = new ElapsedTime();
         waitForStart();
         timer.reset();
@@ -34,6 +37,8 @@ public class BabyAuton extends LinearOpMode {
         while (opModeIsActive()) {
 
             if (timer.milliseconds() <= 500) {
+                flowerIntake.setDirection(Servo.Direction.FORWARD);
+                flowerIntake.setPosition(0.25);
                 flWheel.setPower(-speed);
                 frWheel.setPower(speed);
                 blWheel.setPower(-speed);
