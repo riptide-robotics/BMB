@@ -67,9 +67,8 @@ public class PID2pointAuto {
 
     }
 
-//    public double addPoint(double x, double y, double h) {points.add(new EditablePose2D(x, y, h, DistanceUnit.INCH));}
-//    public double addPose(EditablePose2D pose) {points.add(pose);}
-    // TODO: remove points
+    public double addPoint(double x, double y, double h) {points.add(new EditablePose2D(x, y, h, DistanceUnit.INCH));}
+    public double addPose(EditablePose2D pose) {points.add(pose);}
     public double getPosX(int index) {
         return points.get(index).getX(DistanceUnit.INCH);
     }
@@ -78,6 +77,7 @@ public class PID2pointAuto {
     }
     public void setPosX(int index, double newVal) {points.get(index).setX(newVal, DistanceUnit.INCH);}
     public void setPosY(int index, double newVal) {points.get(index).setY(newVal, DistanceUnit.INCH);}
+    public void removePoint(int index) {points.remove(index);}
     public boolean isDone() {
         return ifDone;
     }
