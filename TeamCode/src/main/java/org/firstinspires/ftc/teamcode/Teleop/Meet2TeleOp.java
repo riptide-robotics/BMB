@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.Robot;
 
 @Config
 @TeleOp(name = "Meet 0 FSM")
-public class Meet0FSM extends LinearOpMode {
+public class Meet2TeleOp extends LinearOpMode {
 
     Robot robot;
 
