@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.UnitTests;
 import androidx.annotation.Nullable;
 
 
+import com.acmerobotics.dashboard.config.Config;
+
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.DataWatcherSequence;
 import org.firstinspires.ftc.teamcode.Modules.Sequencer.Primary.Sequences.FullLoopSequence;
@@ -15,6 +17,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+@Config
 public abstract class UnitTest extends SequencedOpMode {
 
     int testID = -1;
@@ -48,8 +51,7 @@ public abstract class UnitTest extends SequencedOpMode {
     @Override
     public final void onLoop() {
         seqtele.addData("POS",robot.getDrivetrain().getCurrPos().getX(DistanceUnit.INCH) + " " + robot.getDrivetrain().getCurrPos().getY(DistanceUnit.INCH));
-        if (testID == Integer.MIN_VALUE)
-            return;
+        if (testID == Integer.MIN_VALUE) return;
         seqtele.addData("ActiveTest",testID);
 
         try {
@@ -66,8 +68,9 @@ public abstract class UnitTest extends SequencedOpMode {
                 sequencer.addSequences(activePrinter, activeTest, activeCondition);
             }
 
-            if (setActiveTest != testID) {
+            if (setActiveTest != testID && setActiveTest < tests.size() && setActiveTest >= 0) {
                 seqtele.addData("Test Result " + testID, "Skipped!");
+
                 testID = setActiveTest;
                 testResult = null;
 
@@ -96,6 +99,8 @@ public abstract class UnitTest extends SequencedOpMode {
                 activePrinter = printers.get(stepP);
 
                 sequencer.addSequences(activeTest, activeCondition, activePrinter);
+            } else if (setActiveTest < 0 || setActiveTest >= testID) {
+                setActiveTest = testID;
             }
 
             if (activeCondition.get() != null) {
