@@ -14,7 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Robot;
 
 @Config
-@TeleOp(name = "Meet 0 FSM")
+@TeleOp(name = "Meet 2 TeleOp")
 public class Meet2TeleOp extends LinearOpMode {
 
     Robot robot;

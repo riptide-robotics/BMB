@@ -11,9 +11,10 @@ public class PID2PointAutoTest {
     public void runThing() {
         PID2pointAuto pid2Point = new PID2pointAuto();
 
-        pid2Point.addPoint(10, 10, 0);
-
+        PID2pointAuto.addPoint(10, 10, 30);
         pid2Point.run(0, 0, 0);
+
+
     }
 
 }

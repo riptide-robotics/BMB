@@ -70,8 +70,8 @@ public class PID2pointAuto {
 
     }
 
- //   public double addPoint(double x, double y, double h) {points.add(new EditablePose2D(x, y, h, DistanceUnit.INCH));}
-//    public double addPose(EditablePose2D pose) {points.add(pose);}
+    public static void addPoint(double x, double y, double h) {points.add(new EditablePose2D(x, y, h, DistanceUnit.INCH));}
+    public void addPose(EditablePose2D pose) {points.add(pose);}
     public double getPosX(int index) {
         return points.get(index).getX(DistanceUnit.INCH);
     }
